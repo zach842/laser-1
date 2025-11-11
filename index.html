@@ -2,68 +2,83 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Laser Target · Mint</title>
-  <meta name="theme-color" content="#C7FFE6">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Laser Timer PWA</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2d3b2d">
   <link rel="stylesheet" href="style.css">
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js').catch(console.error);
+      });
+    }
+  </script>
 </head>
 <body>
-  <div id="app">
-    <div id="splash" class="card splash show">
-      <h1 class="brand">Laser Target</h1>
-      <p class="subtitle">Tap to start — Duolingo‑ish vibes.</p>
-      <button id="enterBtn" class="btn primary">Enter</button>
+  <div id="splash">
+    <div class="splash-inner">
+      <div class="logo">Laser Timer PWA</div>
+      <div class="spinner"></div>
+      <div class="tip">Initializing vision engine…</div>
     </div>
-
-    <header class="topbar">
-      <h1 class="brand small">Laser Target</h1>
-      <div class="badges">
-        <button id="installBtn" class="chip" hidden>Install</button>
-        <button id="helpBtn" class="chip">?</button>
-      </div>
-    </header>
-
-    <main class="grid">
-      <section class="card big">
-        <div class="video-wrap">
-          <video id="video" playsinline muted></video>
-          <canvas id="overlay"></canvas>
-        </div>
-        <div class="controls">
-          <button id="startBtn" class="btn primary">Start</button>
-          <button id="stopBtn" class="btn ghost" disabled>Stop</button>
-          <button id="resetBtn" class="btn ghost">Reset</button>
-        </div>
-        <div class="stats">
-          <div class="pill"><span>Detections</span><strong id="count">0</strong></div>
-          <div class="pill"><span>Sensitivity</span><input id="sensitivity" type="range" min="10" max="80" value="35"></div>
-          <div class="pill"><span>Redness</span><input id="redness" type="range" min="20" max="140" value="80"></div>
-        </div>
-      </section>
-
-      <section class="card info">
-        <h2>How it works</h2>
-        <ul>
-          <li>Uses your camera (rear if available).</li>
-          <li>Looks for fast, small, red‑dominant flashes.</li>
-          <li>Plays a steel hit sound when detected.</li>
-        </ul>
-        <p class="note">For best results: indoor lighting, target fills the frame, point the laser briefly (≤100 ms).</p>
-      </section>
-    </main>
-
-    <dialog id="helpDialog">
-      <h3>Add to Home Screen</h3>
-      <p><strong>iPhone/iPad (Safari):</strong> Share ▸ Add to Home Screen.</p>
-      <p><strong>Android (Chrome):</strong> Tap “Install app” when the button appears or use ⋮ menu ▸ Install app.</p>
-      <button class="btn" id="closeHelp">Close</button>
-    </dialog>
   </div>
 
-  <script src="app.js"></script>
+  <header class="topbar">
+    <div class="brand">Bullseye Trainer</div>
+    <div class="controls">
+      <label>Game:
+        <select id="gameSelect">
+          <option value="5">5 shots</option>
+          <option value="10" selected>10 shots</option>
+          <option value="25">25 shots</option>
+        </select>
+      </label>
+      <button id="startBtn" class="btn">START</button>
+      <button id="calibBtn" class="icon-btn">Calibrate</button>
+      <span id="status" class="badge">Need markers…</span>
+      <button id="settingsBtn" aria-label="Settings" class="icon-btn">⚙️</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="video-wrap">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div id="countdown" class="countdown hidden">10</div>
+    </div>
+
+    <section class="panel">
+      <div class="stat"><span id="shotsFired">0</span><small>Shots</small></div>
+      <div class="stat"><span id="lastScore">—</span><small>Last</small></div>
+      <div class="stat"><span id="totalScore">0</span><small>Total</small></div>
+      <div class="stat"><span id="avgScore">0</span><small>Avg</small></div>
+    </section>
+  </main>
+
+  <aside id="drawer">
+    <div class="drawer-header">
+      <h3>Settings</h3>
+      <button id="closeDrawer" class="icon-btn">✖</button>
+    </div>
+    <div class="drawer-body">
+      <label class="switch">
+        <input type="checkbox" id="soundToggle" checked>
+        <span>Sound On</span>
+      </label>
+      <label class="switch">
+        <input type="checkbox" id="themeToggle">
+        <span>Dark Tactical Theme</span>
+      </label>
+      <button id="resetScores" class="btn danger">Reset Scores</button>
+      <p class="small">Bullseye-only v2 · Offline capable</p>
+    </div>
+  </aside>
+
+  <audio id="beepAudio" src="assets/audio/countdown_beep.wav" preload="auto"></audio>
+  <audio id="steelAudio" src="assets/audio/steel_hit.wav" preload="auto"></audio>
+
+  <script async src="https://docs.opencv.org/4.x/opencv.js" onload="onOpenCvReady()" onerror="onOpenCvFail()"></script>
+  <script src="main.js"></script>
 </body>
 </html>
